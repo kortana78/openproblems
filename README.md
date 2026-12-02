@@ -195,7 +195,7 @@ OPENPROBLEMS_TEST_DB=1 npm test
 
 The unit tests cover validation, password hashing, key handling, task transitions and status labels. The integration tests cover the seeded catalogue, the four abc tasks, the public workspace service and the rule that an independently reproduced status must have a recorded review.
 
-The prepared GitHub Actions workflow starts PostgreSQL 17, applies migrations, seeds the catalogue, runs all checks and builds the site. It will be added to the public repository in a follow-up commit.
+The GitHub Actions workflow starts PostgreSQL 17, applies migrations, seeds the catalogue, runs all checks and builds the site. See `.github/workflows/ci.yml`.
 
 ## Development workflow
 
