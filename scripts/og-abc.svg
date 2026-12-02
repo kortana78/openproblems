@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="732" y="0" width="468" height="630" fill="#000000"/>
+  <rect x="1" y="1" width="1198" height="628" fill="none" stroke="#000000" stroke-width="2"/>
+
+  <g transform="translate(60 48) scale(1.1)">
+    <rect width="40" height="40" fill="#000000"/>
+    <circle cx="20" cy="20" r="11" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="55 14"/>
+    <circle cx="20" cy="20" r="2.6" fill="#ffffff"/>
+    <rect x="27.4" y="10.4" width="4.2" height="4.2" fill="#ffffff" transform="rotate(45 29.5 12.5)"/>
+    <rect x="4" y="4" width="32" height="32" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.35"/>
+  </g>
+  <text x="118" y="81" font-family="Trebuchet MS, sans-serif" font-size="28" font-weight="700" fill="#000000">OpenProblems</text>
+
+  <text x="60" y="151" font-family="Verdana, sans-serif" font-size="12" font-weight="700" letter-spacing="2.2" fill="#000000">PROBLEM OF THE WEEK / NUMBER THEORY</text>
+
+  <text x="60" y="252" font-family="Trebuchet MS, sans-serif" font-size="88" font-weight="700" letter-spacing="-3" fill="#000000">The abc</text>
+  <text x="60" y="336" font-family="Trebuchet MS, sans-serif" font-size="88" font-weight="700" letter-spacing="-3" fill="#000000">conjecture.</text>
+
+  <text x="60" y="408" font-family="Verdana, sans-serif" font-size="15.5" fill="#000000">Addition and multiplication are not independent.</text>
+  <text x="60" y="434" font-family="Verdana, sans-serif" font-size="15.5" fill="#000000">The conjecture says a large additive coincidence</text>
+  <text x="60" y="460" font-family="Verdana, sans-serif" font-size="15.5" fill="#000000">must leave a large multiplicative footprint.</text>
+
+  <g font-family="Verdana, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2" fill="#000000">
+    <rect x="60" y="536" width="134" height="38" fill="none" stroke="#000000" stroke-width="1.5"/>
+    <text x="127" y="560" text-anchor="middle">OPEN PROBLEM</text>
+    <rect x="204" y="536" width="164" height="38" fill="none" stroke="#000000" stroke-width="1.5"/>
+    <text x="286" y="560" text-anchor="middle">DISPUTED PROOF</text>
+    <rect x="378" y="536" width="152" height="38" fill="none" stroke="#000000" stroke-width="1.5"/>
+    <text x="454" y="560" text-anchor="middle">LEAN SKELETON</text>
+  </g>
+
+  <text x="772" y="70" font-family="Verdana, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#ffffff">THE RADICAL</text>
+  <line x1="772" y1="88" x2="1160" y2="88" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+
+  <text x="772" y="170" font-family="Trebuchet MS, sans-serif" font-size="44" font-weight="700" fill="#ffffff">1 + 2 = 3</text>
+  <text x="772" y="214" font-family="Consolas, monospace" font-size="20" fill="#ffffff">rad(1 · 2 · 3) = 6</text>
+  <text x="772" y="248" font-family="Consolas, monospace" font-size="16" fill="#ffffff" opacity="0.85">q = log 3 / log 6 ≈ 0.61</text>
+
+  <text x="772" y="318" font-family="Verdana, sans-serif" font-size="14.5" fill="#ffffff" opacity="0.85">A high-quality triple makes q large.</text>
+  <text x="772" y="344" font-family="Verdana, sans-serif" font-size="14.5" fill="#ffffff" opacity="0.85">The conjecture says this happens only</text>
+  <text x="772" y="370" font-family="Verdana, sans-serif" font-size="14.5" fill="#ffffff" opacity="0.85">finitely often above any fixed bound.</text>
+
+  <line x1="772" y1="420" x2="1160" y2="420" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+
+  <text x="772" y="456" font-family="Verdana, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#ffffff">THE CLAIMED PROOF</text>
+  <text x="772" y="496" font-family="Trebuchet MS, sans-serif" font-size="34" font-weight="700" fill="#ffffff">DISPUTED</text>
+  <text x="772" y="528" font-family="Verdana, sans-serif" font-size="12.5" fill="#ffffff" opacity="0.8">The IUT papers are published. The proof is</text>
+  <text x="772" y="550" font-family="Verdana, sans-serif" font-size="12.5" fill="#ffffff" opacity="0.8">not accepted across the field.</text>
+
+  <text x="772" y="590" font-family="Verdana, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">OPENPROBLEMS.VERCEL.APP</text>
+  <text x="1160" y="590" font-family="Verdana, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff" text-anchor="end">ABC CONJECTURE</text>
+</svg>

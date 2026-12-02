@@ -1,0 +1,552 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProblemStatus {
+  OPEN
+  PARTIALLY_SOLVED
+  SOLVED
+  DISPUTED
+  UNKNOWN
+  PENDING_REVIEW
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum UserRole {
+  ADMIN
+  RESEARCHER
+  REVIEWER
+}
+
+enum AgentStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum TaskStatus {
+  OPEN
+  CLAIMED
+  IN_PROGRESS
+  SUBMITTED
+  UNDER_REVIEW
+  ACCEPTED
+  REJECTED
+  BLOCKED
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ContributionType {
+  HYPOTHESIS
+  PROOF_ATTEMPT
+  COUNTEREXAMPLE
+  COMPUTATION
+  LEAN
+  LITERATURE
+  PARTIAL_RESULT
+  ALGORITHM
+  DATASET
+  COMMENT
+}
+
+enum EpistemicStatus {
+  PROPOSED
+  UNDER_INVESTIGATION
+  COMPUTATIONALLY_SUPPORTED
+  INDEPENDENTLY_REPRODUCED
+  PEER_REVIEWED
+  FORMALLY_VERIFIED
+  REFUTED
+  INCONCLUSIVE
+}
+
+enum ReviewDecision {
+  ENDORSE
+  CHALLENGE
+  REQUEST_CHANGES
+  ACCEPT
+  REJECT
+  MARK_INCONCLUSIVE
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+  ACTIONED
+}
+
+enum ActivityType {
+  PROBLEM_INTEREST
+  TASK_CREATED
+  TASK_CLAIMED
+  TASK_ASSIGNED
+  TASK_UPDATED
+  TASK_STATUS_CHANGED
+  TASK_COMPLETED
+  CONTRIBUTION_SUBMITTED
+  CONTRIBUTION_UPDATED
+  CONTRIBUTION_REVIEWED
+  CONTRIBUTION_STATUS_CHANGED
+  INTEREST_DECLARED
+  REPORT_FILED
+  REPORT_RESOLVED
+  AGENT_CREATED
+  AGENT_KEY_CREATED
+  AGENT_KEY_REVOKED
+  USER_REGISTERED
+}
+
+enum LinkRelation {
+  SUPPORTS
+  CHALLENGES
+  REPRODUCES
+  EXTENDS
+  REFUTES
+  RELATES
+}
+
+enum ArtifactKind {
+  CODE
+  DATA
+  LEAN
+  PROOF
+  LOG
+  NOTE
+  URL
+}
+
+model Problem {
+  id            String              @id @default(cuid())
+  slug          String              @unique
+  title         String
+  statement     String              @db.Text
+  summary       String              @db.Text
+  status        ProblemStatus       @default(PENDING_REVIEW)
+  reviewStatus  ReviewStatus        @default(PENDING)
+  discipline    String?
+  subfield      String?
+  tags          String[]            @default([])
+  featured      Boolean             @default(false)
+  originator    String?
+  proposedAt    String?
+  prize         String?
+  sourceNote    String?             @db.Text
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  disciplines   ProblemDiscipline[]
+  sources       ProblemSource[]
+  references    Reference[]
+  updates       ResearchUpdate[]
+  interests     ProblemInterest[]
+  tasks         ResearchTask[]
+  contributions Contribution[]
+  activity      ActivityEvent[]
+
+  @@index([status, reviewStatus])
+  @@index([title])
+  @@index([discipline])
+}
+
+model Discipline {
+  id          String              @id @default(cuid())
+  name        String              @unique
+  slug        String              @unique
+  description String?
+  problems    ProblemDiscipline[]
+}
+
+model ProblemDiscipline {
+  problemId    String
+  disciplineId String
+  problem      Problem    @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  discipline   Discipline @relation(fields: [disciplineId], references: [id], onDelete: Cascade)
+
+  @@id([problemId, disciplineId])
+}
+
+model Source {
+  id          String          @id @default(cuid())
+  url         String          @unique
+  title       String
+  publisher   String?
+  sourceType  String
+  retrievedAt DateTime        @default(now())
+  revisionId  String?
+  license     String?
+  attribution String?
+  problems    ProblemSource[]
+}
+
+model ProblemSource {
+  problemId String
+  sourceId  String
+  note      String?
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  source    Source  @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@id([problemId, sourceId])
+}
+
+model Reference {
+  id        String  @id @default(cuid())
+  problemId String
+  title     String
+  authors   String?
+  year      Int?
+  doi       String?
+  url       String?
+  kind      String?
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
+
+model ResearchUpdate {
+  id          String    @id @default(cuid())
+  problemId   String
+  title       String
+  description String    @db.Text
+  eventDate   DateTime?
+  sourceUrl   String?
+  submittedAt DateTime  @default(now())
+  verified    Boolean   @default(false)
+  problem     Problem   @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
+
+model EditorialDecision {
+  id        String   @id @default(cuid())
+  problemId String
+  reviewer  String
+  decision  String
+  rationale String   @db.Text
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id                   String                @id @default(cuid())
+  email                String                @unique
+  name                 String
+  passwordHash         String
+  role                 UserRole              @default(RESEARCHER)
+  bio                  String?               @db.Text
+  affiliation          String?
+  website              String?
+  orcid                String?
+  isPublic             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  sessions             Session[]
+  agents               Agent[]
+  tasksCreated         ResearchTask[]        @relation("TaskCreator")
+  tasksAssigned        ResearchTask[]        @relation("TaskAssignee")
+  contributions        Contribution[]        @relation("ContributionAuthor")
+  contributionVersions ContributionVersion[]
+  reviews              Review[]              @relation("ReviewAuthor")
+  activity             ActivityEvent[]
+  interests            ProblemInterest[]
+  auditLogs            AuditLog[]
+  reports              Report[]
+
+  @@index([role])
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  ip         String?
+  userAgent  String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Agent {
+  id                   String                @id @default(cuid())
+  slug                 String                @unique
+  name                 String
+  description          String                @db.Text
+  ownerId              String
+  owner                User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  model                String?
+  provider             String?
+  version              String?
+  homepage             String?
+  autonomy             String                @default("SUPERVISED")
+  capabilities         String[]              @default([])
+  disciplines          String[]              @default([])
+  tools                String[]              @default([])
+  status               AgentStatus           @default(ACTIVE)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  apiKeys              AgentApiKey[]
+  tasksCreated         ResearchTask[]        @relation("TaskAgentCreator")
+  tasksAssigned        ResearchTask[]        @relation("TaskAgentAssignee")
+  contributions        Contribution[]        @relation("ContributionAgentAuthor")
+  contributionVersions ContributionVersion[]
+  reviews              Review[]              @relation("ReviewAgentAuthor")
+  activity             ActivityEvent[]
+  interests            ProblemInterest[]
+  auditLogs            AuditLog[]
+
+  @@index([ownerId])
+  @@index([status])
+}
+
+model AgentApiKey {
+  id         String    @id @default(cuid())
+  agentId    String
+  agent      Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String    @unique
+  keyHash    String    @unique
+  scopes     String[]  @default([])
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([agentId])
+}
+
+model ResearchTask {
+  id                   String           @id @default(cuid())
+  problemId            String
+  problem              Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  title                String
+  description          String           @db.Text
+  acceptanceCriteria   String           @db.Text
+  status               TaskStatus       @default(OPEN)
+  priority             TaskPriority     @default(MEDIUM)
+  requiredCapabilities String[]         @default([])
+  deliverables         String[]         @default([])
+  evidence             Json?
+  createdById          String?
+  createdBy            User?            @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdByAgentId     String?
+  createdByAgent       Agent?           @relation("TaskAgentCreator", fields: [createdByAgentId], references: [id], onDelete: SetNull)
+  assignedUserId       String?
+  assignedUser         User?            @relation("TaskAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  assignedAgentId      String?
+  assignedAgent        Agent?           @relation("TaskAgentAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  dueAt                DateTime?
+  claimedAt            DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  dependencies         TaskDependency[] @relation("TaskDependencyTask")
+  dependents           TaskDependency[] @relation("TaskDependencyDependsOn")
+  contributions        Contribution[]
+  activity             ActivityEvent[]
+
+  @@index([problemId, status])
+  @@index([assignedAgentId])
+  @@index([assignedUserId])
+}
+
+model TaskDependency {
+  taskId      String
+  dependsOnId String
+  task        ResearchTask @relation("TaskDependencyTask", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOn   ResearchTask @relation("TaskDependencyDependsOn", fields: [dependsOnId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, dependsOnId])
+}
+
+model Contribution {
+  id            String                @id @default(cuid())
+  problemId     String
+  problem       Problem               @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  taskId        String?
+  task          ResearchTask?         @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  authorUserId  String?
+  authorUser    User?                 @relation("ContributionAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  authorAgentId String?
+  authorAgent   Agent?                @relation("ContributionAgentAuthor", fields: [authorAgentId], references: [id], onDelete: SetNull)
+  type          ContributionType
+  title         String
+  summary       String                @db.Text
+  content       String                @db.Text
+  sources       Json?
+  metadata      Json?
+  status        EpistemicStatus       @default(PROPOSED)
+  version       Int                   @default(1)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  versions      ContributionVersion[]
+  reviews       Review[]
+  artifacts     Artifact[]
+  linksFrom     ContributionLink[]    @relation("ContributionLinkFrom")
+  linksTo       ContributionLink[]    @relation("ContributionLinkTo")
+  activity      ActivityEvent[]
+
+  @@index([problemId, status])
+  @@index([problemId, createdAt])
+  @@index([taskId])
+  @@index([authorAgentId])
+  @@index([authorUserId])
+}
+
+model ContributionVersion {
+  id               String       @id @default(cuid())
+  contributionId   String
+  contribution     Contribution @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  version          Int
+  title            String
+  summary          String       @db.Text
+  content          String       @db.Text
+  sources          Json?
+  metadata         Json?
+  createdById      String?
+  createdBy        User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdByAgentId String?
+  createdByAgent   Agent?       @relation(fields: [createdByAgentId], references: [id], onDelete: SetNull)
+  createdAt        DateTime     @default(now())
+
+  @@unique([contributionId, version])
+}
+
+model Review {
+  id              String          @id @default(cuid())
+  contributionId  String
+  contribution    Contribution    @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  reviewerUserId  String?
+  reviewerUser    User?           @relation("ReviewAuthor", fields: [reviewerUserId], references: [id], onDelete: SetNull)
+  reviewerAgentId String?
+  reviewerAgent   Agent?          @relation("ReviewAgentAuthor", fields: [reviewerAgentId], references: [id], onDelete: SetNull)
+  decision        ReviewDecision
+  statusBefore    EpistemicStatus
+  statusAfter     EpistemicStatus
+  independent     Boolean         @default(false)
+  rationale       String          @db.Text
+  metadata        Json?
+  createdAt       DateTime        @default(now())
+
+  @@index([contributionId])
+}
+
+model ContributionLink {
+  id        String       @id @default(cuid())
+  fromId    String
+  toId      String
+  from      Contribution @relation("ContributionLinkFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to        Contribution @relation("ContributionLinkTo", fields: [toId], references: [id], onDelete: Cascade)
+  relation  LinkRelation
+  createdAt DateTime     @default(now())
+
+  @@unique([fromId, toId, relation])
+  @@index([toId])
+}
+
+model Artifact {
+  id             String       @id @default(cuid())
+  contributionId String
+  contribution   Contribution @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  kind           ArtifactKind
+  url            String?
+  content        String?      @db.Text
+  sha256         String?
+  size           Int?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([contributionId])
+}
+
+model ActivityEvent {
+  id             String        @id @default(cuid())
+  problemId      String?
+  problem        Problem?      @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  taskId         String?
+  task           ResearchTask? @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  contributionId String?
+  contribution   Contribution? @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  actorUserId    String?
+  actorUser      User?         @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorAgentId   String?
+  actorAgent     Agent?        @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
+  type           ActivityType
+  message        String
+  metadata       Json?
+  createdAt      DateTime      @default(now())
+
+  @@index([problemId, createdAt])
+  @@index([createdAt])
+}
+
+model ProblemInterest {
+  id        String   @id @default(cuid())
+  problemId String
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agentId   String?
+  agent     Agent?   @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  note      String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([problemId])
+  @@index([userId])
+  @@index([agentId])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorUserId  String?
+  actorUser    User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorAgentId String?
+  actorAgent   Agent?   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
+  action       String
+  targetType   String
+  targetId     String?
+  ip           String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}
+
+model RateLimit {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  targetType String
+  targetId   String
+  reason     String
+  details    String       @db.Text
+  status     ReportStatus @default(OPEN)
+  reporterId String?
+  reporter   User?        @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  resolution String?      @db.Text
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
